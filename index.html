@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>politan – Daten zur Schweizer Politik</title>
+  <meta name="description" content="politan: Ein Blog- und Datenprojekt junger Politologinnen und Politologen zur Schweizer Politik. Mit offenen Daten und Werkzeugen wie dem R-Paket swissdd.">
+  <link rel="icon" type="image/png" href="assets/hand.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800&family=Ubuntu+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #212529;
+      --head: #293c55;
+      --muted: #5b6573;
+      --line: #dee2e6;
+      --zone: #f4f5f7;
+      --brand: #ff6b00;
+      --brand-ink: #ffffff;
+      --max: 64rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Raleway, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 1.0625rem;
+    }
+    a { color: var(--head); text-decoration-color: var(--brand); text-underline-offset: 3px; }
+    a:hover { color: var(--brand); }
+    code { font-family: "Ubuntu Mono", monospace; background: var(--zone); padding: .1em .35em; font-size: .95em; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+
+    /* Navigation */
+    nav.top { background: var(--brand); color: var(--brand-ink); }
+    nav.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; flex-wrap: wrap; }
+    nav.top .logo { color: var(--brand-ink); text-decoration: none; font-weight: 800; font-size: 1.35rem; letter-spacing: .02em; display: flex; align-items: center; gap: .55rem; }
+    nav.top .logo img { width: 30px; height: 30px; }
+    nav.top ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; flex-wrap: wrap; }
+    nav.top ul a { color: var(--brand-ink); text-decoration: none; font-weight: 600; font-size: .95rem; }
+    nav.top ul a:hover { text-decoration: underline; color: var(--brand-ink); }
+
+    /* Hero */
+    header.hero { background: var(--head); color: #fff; padding: 4rem 0 3.5rem; }
+    header.hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 1rem; font-weight: 800; }
+    header.hero h1 span { color: var(--brand); }
+    header.hero p { font-size: 1.2rem; max-width: 42rem; margin: 0 0 1.75rem; color: #e6eaf0; }
+    .btns { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: .65rem 1.15rem; font-weight: 600; text-decoration: none; border: 2px solid var(--brand); }
+    .btn.primary { background: var(--brand); color: #fff; }
+    .btn.ghost { color: #fff; }
+    .btn:hover { background: #fff; color: var(--head); border-color: #fff; }
+
+    section { padding: 3.5rem 0; }
+    section.alt { background: var(--zone); }
+    h2 { color: var(--head); font-size: 1.8rem; margin: 0 0 .5rem; font-weight: 800; }
+    h2::after { content: ""; display: block; width: 3rem; height: 4px; background: var(--brand); margin-top: .5rem; }
+    h3 { color: var(--head); margin: 0 0 .35rem; font-size: 1.15rem; }
+    .lead { color: var(--muted); max-width: 44rem; margin-bottom: 2rem; }
+
+    /* Timeline */
+    ol.timeline { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--brand); }
+    ol.timeline li { position: relative; padding: 0 0 1.75rem 1.5rem; }
+    ol.timeline li::before { content: ""; position: absolute; left: -9px; top: .35rem; width: 15px; height: 15px; background: #fff; border: 3px solid var(--brand); }
+    ol.timeline .when { font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--brand); }
+    ol.timeline p { margin: .25rem 0 0; max-width: 44rem; }
+
+    /* swissdd feature */
+    .feature { display: grid; grid-template-columns: 140px 1fr; gap: 2rem; align-items: start; }
+    .feature img { width: 140px; height: auto; }
+    pre { font-family: "Ubuntu Mono", monospace; background: var(--head); color: #f3f5f8; padding: 1rem 1.15rem; overflow-x: auto; font-size: .95rem; line-height: 1.5; }
+    pre .c { color: #9fb0c6; }
+    ul.ticks { padding-left: 1.2rem; }
+    ul.ticks li { margin: .2rem 0; }
+
+    /* Repo cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.25rem; }
+    .card { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--brand); padding: 1.25rem 1.25rem 1rem; display: flex; flex-direction: column; }
+    .card p { margin: .25rem 0 1rem; color: var(--ink); flex: 1; font-size: .98rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .8rem; margin-bottom: .75rem; }
+    .tag { background: var(--zone); color: var(--muted); padding: .15rem .5rem; font-weight: 600; }
+    .tag.lang { color: var(--head); }
+    .links { display: flex; gap: 1rem; font-weight: 600; font-size: .92rem; }
+    .note { font-size: .85rem; color: var(--muted); margin-top: 1rem; }
+
+    /* Archive */
+    .archive { border: 1px solid var(--line); background: #fff; padding: 1.5rem; display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; }
+
+    footer { background: var(--head); color: #c9d2de; padding: 2rem 0; font-size: .9rem; }
+    footer a { color: #fff; }
+
+    @media (max-width: 640px) {
+      .feature { grid-template-columns: 1fr; }
+      .feature img { width: 110px; }
+      .archive { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top" aria-label="Hauptnavigation">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="assets/hand.png" alt="">politan</a>
+    <ul>
+      <li><a href="#geschichte">Geschichte</a></li>
+      <li><a href="#daten">Daten</a></li>
+      <li><a href="#repos">Repositories</a></li>
+      <li><a href="#archiv">Archiv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Schweizer Politik,<br><span>in Daten.</span></h1>
+    <p>politan begann als Blog junger Politologinnen und Politologen über Wahlen, Abstimmungen und Parteien in der Schweiz.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://politanch.github.io/swissdd/">swissdd entdecken</a>
+      <a class="btn ghost" href="#repos">Alle Projekte</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="geschichte">
+  <div class="wrap">
+    <h2>Geschichte</h2>
+    <p class="lead">Vom Politblog zum offenen Datenprojekt: Die Fragen sind gleich geblieben, die Werkzeuge haben sich verändert.</p>
+    <ol class="timeline">
+      <li>
+        <div class="when">2015</div>
+        <h3>Ein Blog von jungen Politologen</h3>
+        <p>2015 ging politan.ch online. Junge Politikwissenschaftlerinnen und Politikwissenschaftler schrieben dort über Schweizer Politik: Analysen zu Abstimmungen und Wahlen, gestützt auf Daten statt Bauchgefühl. Der <a href="https://www.tagesanzeiger.ch/junge-politologen-bloggen-sich-nach-oben-123853699828">Tages-Anzeiger</a> berichtete darüber unter dem Titel «Junge Politologen bloggen sich nach oben».</p>
+      </li>
+      <li>
+        <div class="when">2018</div>
+        <h3>Die No-Billag-Debatte auf Twitter</h3>
+        <p>Noch nie wurde online so intensiv und gehässig über eine Vorlage gestritten: Zu #nobillag gab es über 60'000 Tweets, dreimal so viele wie zu allen Abstimmungen 2017 zusammen. Ein Machine-Learning-Modell ordnete jeden Tweet dem Pro- oder Kontra-Lager zu und zeigte, wie die Gegner aufholten. Darüber berichteten der <a href="https://www.tagesanzeiger.ch/wer-die-no-billag-debatte-auf-social-media-dominiert-929204472682">Tages-Anzeiger</a> und die <a href="https://www.aargauerzeitung.ch/schweiz/das-sind-die-no-billag-twitterkonige-warum-sie-dafur-und-dagegen-kampfen-ld.1483115">Aargauer Zeitung</a>.</p>
+      </li>
+      <li>
+        <div class="when">Daten im Zentrum</div>
+        <h3>Analysen, Karten und Prognosen</h3>
+        <p>Für die Beiträge entstanden eigene Werkzeuge in R, etwa ein einheitliches Grafik-Theme und Funktionen, um Resultate auf Gemeinde- und Bezirksebene aufzubereiten. Aus diesen internen Helfern wuchs die Idee, die Daten auch anderen zugänglich zu machen.</p>
+      </li>
+      <li>
+        <div class="when">Offene Daten</div>
+        <h3>swissdd auf GitHub</h3>
+        <p>Mit <a href="https://github.com/politanch/swissdd">swissdd</a> erschien auf GitHub ein R-Paket, das die Abstimmungsresultate von Bund und Kantonen direkt in R holt. Es wird bis heute gepflegt und von Forschung, Medien und Verwaltung genutzt.</p>
+      </li>
+      <li>
+        <div class="when">Heute</div>
+        <h3>Archiv und neue Projekte</h3>
+        <p>Der Blog ist nicht mehr online, bleibt aber im <a href="#archiv">Web-Archiv</a> lesbar. Unter dem Namen politan entstehen weiterhin offene Datenprojekte, zuletzt das <a href="https://politanch.github.io/zh-wahlradar/">ZH-Wahlradar 2027</a>.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="daten" class="alt">
+  <div class="wrap">
+    <h2>Zugang zu Daten: swissdd</h2>
+    <p class="lead">Das R-Paket für Daten zur Schweizer direkten Demokratie. Wir pflegen es weiter.</p>
+    <div class="feature">
+      <img src="assets/swissdd.png" alt="swissdd-Logo">
+      <div>
+        <p><strong>swissdd</strong> holt die Resultate eidgenössischer und kantonaler Volksabstimmungen direkt in R. Grundlage ist der Echtzeit-Datendienst des Bundesamts für Statistik auf <a href="https://opendata.swiss/de/">opendata.swiss</a>.</p>
+        <ul class="ticks">
+          <li>Resultate auf Ebene Schweiz, Kantone, Bezirke und Gemeinden</li>
+          <li>Live-Daten am Abstimmungssonntag, sobald die Urnen schliessen</li>
+          <li>Harmonisierte Resultate aller eidgenössischen Vorlagen seit 1981</li>
+          <li>Daten der <a href="https://swissvotes.ch/">Swissvotes</a>-Datenbank</li>
+          <li>Geodaten der Verwaltungsgrenzen und fertige Abstimmungskarten</li>
+        </ul>
+<pre><span class="c"># Installation von CRAN</span>
+install.packages("swissdd")
+library(swissdd)
+
+<span class="c"># Gemeinderesultate der eidgenössischen Vorlagen</span>
+resultate &lt;- get_nationalvotes(geolevel = "municipality")</pre>
+        <div class="btns">
+          <a class="btn primary" href="https://politanch.github.io/swissdd/">Dokumentation</a>
+          <a class="btn primary" href="https://github.com/politanch/swissdd">GitHub</a>
+          <a class="btn primary" href="https://cran.r-project.org/package=swissdd">CRAN</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="repos">
+  <div class="wrap">
+    <h2>Repositories</h2>
+    <p class="lead">Alle Projekte der Organisation <a href="https://github.com/politanch">politanch</a> auf GitHub. Code und Daten sind offen.</p>
+    <div class="grid" id="repo-grid">
+
+      <article class="card" data-repo="swissdd">
+        <h3>swissdd</h3>
+        <div class="meta"><span class="tag lang">R</span><span class="tag">CRAN</span><span class="tag stars" hidden></span></div>
+        <p>Das R-Paket für Schweizer Abstimmungsdaten: Bund und Kantone, von der Gemeinde bis zur Schweiz, live am Abstimmungssonntag und im Archiv seit 1981. Mit Swissvotes-Daten und Kartenfunktionen.</p>
+        <div class="links"><a href="https://github.com/politanch/swissdd">Code</a><a href="https://politanch.github.io/swissdd/">Dokumentation</a></div>
+      </article>
+
+      <article class="card" data-repo="zh-wahlradar">
+        <h3>zh-wahlradar</h3>
+        <div class="meta"><span class="tag lang">Python</span><span class="tag">Dashboard</span><span class="tag stars" hidden></span></div>
+        <p>Wer erhält vor den Zürcher Regierungsratswahlen 2027 wie viel Aufmerksamkeit? Tägliche Messung von Wikipedia-Aufrufen, Medienberichten und Meta-Werbung, mit offenen Daten und Quellen.</p>
+        <div class="links"><a href="https://github.com/politanch/zh-wahlradar">Code</a><a href="https://politanch.github.io/zh-wahlradar/">Dashboard</a></div>
+      </article>
+
+      <article class="card" data-repo="politantheme">
+        <h3>politantheme</h3>
+        <div class="meta"><span class="tag lang">R</span><span class="tag">Blog-Werkzeug</span><span class="tag stars" hidden></span></div>
+        <p>Das ggplot2-Theme aus der Blog-Zeit (2015), mit dem die Grafiken auf politan.ch einheitlich gestaltet wurden, dazu kleine Helfer zur Aufbereitung von Abstimmungsdaten.</p>
+        <div class="links"><a href="https://github.com/politanch/politantheme">Code</a></div>
+      </article>
+
+    </div>
+    <p class="note">Weitere öffentliche Repositories der Organisation werden hier automatisch ergänzt.</p>
+  </div>
+</section>
+
+<section id="archiv" class="alt">
+  <div class="wrap">
+    <h2>Der Blog im Archiv</h2>
+    <div class="archive">
+      <p style="margin:0">politan.ch ist nicht mehr online. Die Beiträge sind im Internet Archive erhalten und können dort weiterhin gelesen werden.</p>
+      <a class="btn primary" href="https://web.archive.org/web/20230322170722/http://www.politan.ch/">Zum Web-Archiv</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    politan · <a href="https://github.com/politanch">github.com/politanch</a> · Code und Daten der Projekte unter offenen Lizenzen
+  </div>
+</footer>
+
+<script>
+  // Ergänzt Sterne und neue öffentliche Repositories aus der GitHub-API.
+  // Ohne Netz oder bei Ratenlimit bleibt die statische Liste stehen.
+  (function () {
+    var grid = document.getElementById('repo-grid');
+    fetch('https://api.github.com/orgs/politanch/repos?per_page=100&type=public')
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (repos) {
+        repos
+          .filter(function (r) { return !r.archived && r.name !== 'politanch.github.io'; })
+          .sort(function (a, b) { return b.stargazers_count - a.stargazers_count; })
+          .forEach(function (r) {
+            var card = grid.querySelector('[data-repo="' + r.name + '"]');
+            if (!card) {
+              card = document.createElement('article');
+              card.className = 'card';
+              card.dataset.repo = r.name;
+              var h = document.createElement('h3'); h.textContent = r.name; card.appendChild(h);
+              var meta = document.createElement('div'); meta.className = 'meta';
+              if (r.language) { var l = document.createElement('span'); l.className = 'tag lang'; l.textContent = r.language; meta.appendChild(l); }
+              var s = document.createElement('span'); s.className = 'tag stars'; s.hidden = true; meta.appendChild(s);
+              card.appendChild(meta);
+              var p = document.createElement('p'); p.textContent = r.description || 'Noch keine Beschreibung.'; card.appendChild(p);
+              var links = document.createElement('div'); links.className = 'links';
+              var a = document.createElement('a'); a.href = r.html_url; a.textContent = 'Code'; links.appendChild(a);
+              if (r.homepage) { var w = document.createElement('a'); w.href = r.homepage; w.textContent = 'Webseite'; links.appendChild(w); }
+              card.appendChild(links);
+              grid.appendChild(card);
+            }
+            var star = card.querySelector('.stars');
+            if (star && r.stargazers_count > 0) { star.textContent = '★ ' + r.stargazers_count; star.hidden = false; }
+          });
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
